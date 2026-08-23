@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { loginUser } from "../../features/auth/authApi";
 import { setCredentials } from "../../store/slices/authSlice";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -175,6 +176,16 @@ const Login = () => {
             </button>
 
           </form>
+
+          <p className="mt-6 text-center text-sm text-slate-400">
+    Don't have an account?{" "}
+    <Link
+      to="/register"
+      className="text-blue-400 hover:text-blue-300"
+    >
+      Create one
+    </Link>
+  </p>
 
         </div>
       </div>
