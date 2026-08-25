@@ -16,7 +16,10 @@ import CreateOrganization from "../pages/organization/CreateOrganization";
 import OrganizationDashboard from "../pages/organization/OrganizationDashboard";
 import OrganizationMembers from "../pages/organization/OrganizationMembers";
 
+import Invitations from "../pages/organization/Invitations";
+
 import IndividualDashboard from "../pages/individual/IndividualDashboard";
+
 
 const AppRoutes = () => {
   return (
@@ -43,7 +46,10 @@ const AppRoutes = () => {
             path="/workspace"
             element={<WorkspaceSelection />}
           />
-
+          <Route
+          path="/invitations"
+          element={<Invitations />}
+        />
           {/* Organization */}
 
           <Route

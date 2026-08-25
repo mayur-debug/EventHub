@@ -5,6 +5,10 @@ const {
   getMyOrganizations,
   getOrganizationById,
   getOrganizationMembers,
+  inviteMember,
+  getMyInvitations,
+  acceptInvitation,
+  rejectInvitation,
 } = require(
   "../controllers/organizationController"
 );
@@ -15,15 +19,10 @@ const protect = require(
 
 const router = express.Router();
 
-/* CREATE ORGANIZATION */
 
-router.post(
-  "/",
-  protect,
-  createOrganization
-);
-
-/* GET MY ORGANIZATIONS */
+/* ================================
+   MY ORGANIZATIONS
+================================ */
 
 router.get(
   "/my",
@@ -31,7 +30,44 @@ router.get(
   getMyOrganizations
 );
 
-/* GET ORGANIZATION MEMBERS */
+
+/* ================================
+   MY INVITATIONS
+================================ */
+
+router.get(
+  "/invitations",
+  protect,
+  getMyInvitations
+);
+
+router.patch(
+  "/invitations/:invitationId/accept",
+  protect,
+  acceptInvitation
+);
+
+router.patch(
+  "/invitations/:invitationId/reject",
+  protect,
+  rejectInvitation
+);
+
+
+/* ================================
+   CREATE ORGANIZATION
+================================ */
+
+router.post(
+  "/",
+  protect,
+  createOrganization
+);
+
+
+/* ================================
+   ORGANIZATION MEMBER ROUTES
+================================ */
 
 router.get(
   "/:organizationId/members",
@@ -39,12 +75,22 @@ router.get(
   getOrganizationMembers
 );
 
-/* GET SINGLE ORGANIZATION */
+router.post(
+  "/:organizationId/invite",
+  protect,
+  inviteMember
+);
+
+
+/* ================================
+   SINGLE ORGANIZATION
+================================ */
 
 router.get(
   "/:organizationId",
   protect,
   getOrganizationById
 );
+
 
 module.exports = router;

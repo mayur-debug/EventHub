@@ -1,50 +1,58 @@
 const mongoose = require("mongoose");
 
-const organizationMemberSchema = new mongoose.Schema(
-  {
-    organization: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Organization",
-      required: true,
-    },
+const organizationMemberSchema =
+  new mongoose.Schema(
+    {
+      organization: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Organization",
+        required: true,
+      },
 
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+      user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+      },
 
-    role: {
-      type: String,
-      enum: [
-        "organization_admin",
-        "president",
-        "vice_president",
-        "event_leader",
-        "technical_lead",
-        "marketing_lead",
-        "finance_lead",
-        "volunteer_coordinator",
-        "member",
-      ],
-      default: "member",
-    },
+      role: {
+        type: String,
+        enum: [
+          "organization_admin",
+          "event_leader",
+          "team_lead",
+          "member",
+          "volunteer",
+        ],
+        default: "member",
+      },
 
-    status: {
-      type: String,
-      enum: ["active", "invited", "removed"],
-      default: "active",
-    },
+      status: {
+        type: String,
+        enum: [
+          "pending",
+          "active",
+          "rejected",
+          "removed",
+        ],
+        default: "pending",
+      },
 
-    joinedAt: {
-      type: Date,
-      default: Date.now,
+      invitedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+      },
     },
-  },
-  {
-    timestamps: true,
-  }
-);
+    {
+      timestamps: true,
+    }
+  );
+
+/*
+ Prevent duplicate membership
+ for the same user and organization
+*/
 
 organizationMemberSchema.index(
   {
@@ -56,7 +64,10 @@ organizationMemberSchema.index(
   }
 );
 
-module.exports = mongoose.model(
-  "OrganizationMember",
-  organizationMemberSchema
-);
+const OrganizationMember =
+  mongoose.model(
+    "OrganizationMember",
+    organizationMemberSchema
+  );
+
+module.exports = OrganizationMember;

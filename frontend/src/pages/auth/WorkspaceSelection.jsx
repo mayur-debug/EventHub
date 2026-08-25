@@ -77,6 +77,13 @@ const WorkspaceSelection = () => {
               Collaborate with your team and
               manage events together.
             </p>
+
+              <button
+                onClick={() => navigate("/invitations")}
+                className="rounded-lg border border-slate-700 bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+              >
+                📬 My Invitations
+              </button>
           </button>
 
           <button
