@@ -6,9 +6,11 @@ const ProtectedRoute = () => {
     (state) => state.auth.isAuthenticated
   );
 
-  return isAuthenticated
-    ? <Outlet />
-    : <Navigate to="/login" replace />;
+  return isAuthenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/login" replace />
+  );
 };
 
 export default ProtectedRoute;

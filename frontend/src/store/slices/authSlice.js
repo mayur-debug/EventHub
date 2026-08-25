@@ -2,9 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   user: null,
-  accessToken: null,
-  isAuthenticated: false,
-  workspaceType: null,
+  accessToken: null,  workspaceType: null,  isAuthenticated: false,
 };
 
 const authSlice = createSlice({
@@ -16,8 +14,15 @@ const authSlice = createSlice({
     setCredentials: (state, action) => {
       state.user = action.payload.user;
       state.accessToken = action.payload.accessToken;
-      state.workspaceType = action.payload.workspaceType;
+
+      state.workspaceType =
+        action.payload.workspaceType || null;
+
       state.isAuthenticated = true;
+    },
+
+    setWorkspaceType: (state, action) => {
+      state.workspaceType = action.payload;
     },
 
     logout: (state) => {
@@ -25,18 +30,13 @@ const authSlice = createSlice({
       state.accessToken = null;
       state.workspaceType = null;
       state.isAuthenticated = false;
-    },
-
-    setWorkspaceType: (state, action) => {
-      state.workspaceType = action.payload;
-    },
+      },
   },
 });
 
 export const {
-  setCredentials,
-  logout,
-  setWorkspaceType,
+      setCredentials,
+  setWorkspaceType,  logout,
 } = authSlice.actions;
 
 export default authSlice.reducer;

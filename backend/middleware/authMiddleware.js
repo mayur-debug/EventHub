@@ -1,27 +1,38 @@
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
-const { verifyAccessToken } = require("../utils/auth");
 
 const protect = async (req, res, next) => {
   try {
-    const authorization = req.headers.authorization;
+    let token;
 
-    if (!authorization || !authorization.startsWith("Bearer ")) {
+    const authHeader = req.headers.authorization;
+
+    if (
+      authHeader &&
+      authHeader.startsWith("Bearer ")
+    ) {
+      token = authHeader.split(" ")[1];
+    }
+
+    if (!token) {
       return res.status(401).json({
         success: false,
-        message: "Authentication required",
+        message: "Not authorized. Token missing.",
       });
     }
 
-    const token = authorization.split(" ")[1];
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_ACCESS_SECRET
+    );
 
-    const decoded = verifyAccessToken(token);
+    const user = await User.findById(decoded.userId)
+      .select("-password");
 
-    const user = await User.findById(decoded.userId);
-
-    if (!user || user.accountStatus !== "active") {
+    if (!user) {
       return res.status(401).json({
         success: false,
-        message: "User authentication failed",
+        message: "User not found",
       });
     }
 
@@ -29,9 +40,11 @@ const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
+    console.error("AUTH MIDDLEWARE ERROR:", error);
+
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired access token",
+      message: "Not authorized",
     });
   }
 };

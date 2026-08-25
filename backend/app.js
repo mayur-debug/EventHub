@@ -4,8 +4,23 @@ const cookieParser = require("cookie-parser");
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const organizationRoutes = require(
+  "./routes/organizationRoutes"
+);
 
 const app = express();
+
+/* ================================
+   MIDDLEWARE
+================================ */
+
+app.use(express.json());
+
+app.use(
+  express.urlencoded({
+    extended: true,
+  })
+);
 
 app.use(
   cors({
@@ -14,8 +29,29 @@ app.use(
   })
 );
 
-app.use(express.json());
 app.use(cookieParser());
+
+/* ================================
+   DEBUG MIDDLEWARE
+================================ */
+
+app.use((req, res, next) => {
+  console.log("=================================");
+  console.log("METHOD:", req.method);
+  console.log("URL:", req.originalUrl);
+  console.log(
+    "CONTENT-TYPE:",
+    req.headers["content-type"]
+  );
+  console.log("BODY:", req.body);
+  console.log("=================================");
+
+  next();
+});
+
+/* ================================
+   HEALTH CHECK
+================================ */
 
 app.get("/api/health", (req, res) => {
   res.json({
@@ -24,7 +60,21 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+/* ================================
+   ROUTES
+================================ */
+
 app.use("/api/auth", authRoutes);
+
 app.use("/api/users", userRoutes);
+
+app.use(
+  "/api/organizations",
+  organizationRoutes
+);
+
+/* ================================
+   EXPORT
+================================ */
 
 module.exports = app;

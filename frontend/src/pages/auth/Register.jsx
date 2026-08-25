@@ -5,6 +5,9 @@ import { useDispatch } from "react-redux";
 import { registerUser } from "../../features/auth/authApi";
 import { setCredentials } from "../../store/slices/authSlice";
 
+import { setAuthToken } from "../../services/api";
+
+
 const Register = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -51,6 +54,8 @@ const Register = () => {
         email: form.email,
         password: form.password,
       });
+
+        setAuthToken(data.accessToken);
 
       dispatch(
         setCredentials({

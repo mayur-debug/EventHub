@@ -6,6 +6,8 @@ import { loginUser } from "../../features/auth/authApi";
 import { setCredentials } from "../../store/slices/authSlice";
 import { Link } from "react-router-dom";
 
+import { setAuthToken } from "../../services/api";
+
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -38,6 +40,8 @@ const Login = () => {
         ...form,
         workspaceType,
       });
+      
+      setAuthToken(data.accessToken);
 
       dispatch(
         setCredentials({
@@ -46,6 +50,7 @@ const Login = () => {
           workspaceType: data.workspaceType,
         })
       );
+      
 
       navigate("/dashboard");
     } catch (error) {

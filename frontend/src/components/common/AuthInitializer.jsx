@@ -11,6 +11,10 @@ import {
   logout,
 } from "../../store/slices/authSlice";
 
+import {
+  setAuthToken,
+} from "../../services/api";
+
 const AuthInitializer = ({ children }) => {
   const dispatch = useDispatch();
 
@@ -21,7 +25,10 @@ const AuthInitializer = ({ children }) => {
       try {
         const refreshData = await refreshToken();
 
-        const accessToken = refreshData.accessToken;
+        const accessToken =
+          refreshData.accessToken;
+
+        setAuthToken(accessToken);
 
         const userData =
           await getCurrentUser(accessToken);
@@ -34,6 +41,12 @@ const AuthInitializer = ({ children }) => {
           })
         );
       } catch (error) {
+        console.log(
+          "No active session"
+        );
+
+        setAuthToken(null);
+
         dispatch(logout());
       } finally {
         setLoading(false);
