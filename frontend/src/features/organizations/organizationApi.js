@@ -28,3 +28,13 @@ export const getOrganizationById = async (
 
   return response.data;
 };
+
+export const getOrganizationMembers = async (
+  organizationId
+) => {
+  const response = await api.get(
+    `/organizations/${organizationId}/members`
+  );
+
+  return response.data;
+};

@@ -4,15 +4,18 @@ const {
   createOrganization,
   getMyOrganizations,
   getOrganizationById,
-} = require("../controllers/organizationController");
+  getOrganizationMembers,
+} = require(
+  "../controllers/organizationController"
+);
 
-const protect = require("../middleware/authMiddleware");
+const protect = require(
+  "../middleware/authMiddleware"
+);
 
 const router = express.Router();
 
-/* ================================
-   CREATE ORGANIZATION
-================================ */
+/* CREATE ORGANIZATION */
 
 router.post(
   "/",
@@ -20,9 +23,7 @@ router.post(
   createOrganization
 );
 
-/* ================================
-   GET MY ORGANIZATIONS
-================================ */
+/* GET MY ORGANIZATIONS */
 
 router.get(
   "/my",
@@ -30,9 +31,15 @@ router.get(
   getMyOrganizations
 );
 
-/* ================================
-   GET SINGLE ORGANIZATION
-================================ */
+/* GET ORGANIZATION MEMBERS */
+
+router.get(
+  "/:organizationId/members",
+  protect,
+  getOrganizationMembers
+);
+
+/* GET SINGLE ORGANIZATION */
 
 router.get(
   "/:organizationId",

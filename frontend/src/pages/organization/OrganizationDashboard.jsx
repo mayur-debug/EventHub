@@ -107,9 +107,23 @@ const OrganizationDashboard = () => {
 
       <main className="mx-auto max-w-7xl px-6 py-10">
 
-        <h2 className="text-2xl font-bold">
-          Dashboard
-        </h2>
+        <div className="flex items-center justify-between">
+
+          <h2 className="text-2xl font-bold">
+            Dashboard
+          </h2>
+
+          <button
+            onClick={() =>
+              window.location.href =
+              `/organization/${organizationId}/members`
+            }
+            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-500"
+          >
+            Manage Members
+          </button>
+
+        </div>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
 

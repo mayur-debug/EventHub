@@ -159,9 +159,57 @@ const getOrganizationById = async (req, res) => {
     });
   }
 };
+const getOrganizationMembers = async (req, res) => {
+  try {
+    const { organizationId } = req.params;
+
+    // Check whether the current user belongs to organization
+    const currentUserMembership =
+      await OrganizationMember.findOne({
+        organization: organizationId,
+        user: req.user._id,
+        status: "active",
+      });
+
+    if (!currentUserMembership) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "You do not have access to this organization",
+      });
+    }
+
+    const members =
+      await OrganizationMember.find({
+        organization: organizationId,
+        status: "active",
+      })
+        .populate(
+          "user",
+          "name email profilePicture"
+        )
+        .sort({ createdAt: -1 });
+
+    return res.json({
+      success: true,
+      members,
+    });
+  } catch (error) {
+    console.error(
+      "GET ORGANIZATION MEMBERS ERROR:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 module.exports = {
   createOrganization,
   getMyOrganizations,
   getOrganizationById,
+  getOrganizationMembers,
 };

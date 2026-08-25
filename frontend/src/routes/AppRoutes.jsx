@@ -14,6 +14,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import OrganizationList from "../pages/organization/OrganizationList";
 import CreateOrganization from "../pages/organization/CreateOrganization";
 import OrganizationDashboard from "../pages/organization/OrganizationDashboard";
+import OrganizationMembers from "../pages/organization/OrganizationMembers";
 
 import IndividualDashboard from "../pages/individual/IndividualDashboard";
 
@@ -53,6 +54,11 @@ const AppRoutes = () => {
           <Route
             path="/organization/create"
             element={<CreateOrganization />}
+          />
+
+          <Route
+            path="/organization/:organizationId/members"
+            element={<OrganizationMembers />}
           />
 
           <Route
