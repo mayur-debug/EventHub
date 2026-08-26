@@ -1,20 +1,22 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import React from "react";
+import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 
 import App from "./App";
-import { store } from "./store/store";
+import store from "./store/store";
 
-import AuthInitializer from "./components/common/AuthInitializer";
+import AuthInitializer from "./components/AuthInitializer";
 
 import "./index.css";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+  <React.StrictMode>
     <Provider store={store}>
       <AuthInitializer>
         <App />
       </AuthInitializer>
     </Provider>
-  </StrictMode>
+  </React.StrictMode>
 );
