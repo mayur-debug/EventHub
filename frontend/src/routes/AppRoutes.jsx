@@ -20,6 +20,10 @@ import Invitations from "../pages/organization/Invitations";
 
 import IndividualDashboard from "../pages/individual/IndividualDashboard";
 
+import OrganizationLayout from "../layouts/OrganizationLayout";
+
+import OrganizationPlaceholder from "../pages/organization/OrganizationPlaceholder";  
+
 
 const AppRoutes = () => {
   return (
@@ -52,26 +56,94 @@ const AppRoutes = () => {
         />
           {/* Organization */}
 
+          {/* ORGANIZATION */}
+
+        <Route
+          path="/organization"
+          element={<OrganizationList />}
+        />
+
+        <Route
+          path="/organization/create"
+          element={<CreateOrganization />}
+        />
+
+        {/* ORGANIZATION WORKSPACE */}
+
+        <Route
+          path="/organization/:organizationId"
+          element={<OrganizationLayout />}
+        >
           <Route
-            path="/organization"
-            element={<OrganizationList />}
+            index
+            element={<OrganizationDashboard />}
           />
 
           <Route
-            path="/organization/create"
-            element={<CreateOrganization />}
+            path="events"
+            element={
+              <OrganizationPlaceholder
+                title="Events"
+                icon="📅"
+              />
+            }
           />
 
           <Route
-            path="/organization/:organizationId/members"
+            path="members"
             element={<OrganizationMembers />}
           />
 
           <Route
-            path="/organization/:organizationId"
-            element={<OrganizationDashboard />}
+            path="teams"
+            element={
+              <OrganizationPlaceholder
+                title="Teams"
+                icon="🤝"
+              />
+            }
           />
 
+          <Route
+            path="budget"
+            element={
+              <OrganizationPlaceholder
+                title="Budget"
+                icon="💰"
+              />
+            }
+          />
+
+          <Route
+            path="analytics"
+            element={
+              <OrganizationPlaceholder
+                title="Analytics"
+                icon="📊"
+              />
+            }
+          />
+
+          <Route
+            path="activity"
+            element={
+              <OrganizationPlaceholder
+                title="Activity"
+                icon="🔔"
+              />
+            }
+          />
+
+          <Route
+            path="settings"
+            element={
+              <OrganizationPlaceholder
+                title="Organization Settings"
+                icon="⚙️"
+              />
+            }
+          />
+        </Route>
           {/* Team */}
 
           <Route

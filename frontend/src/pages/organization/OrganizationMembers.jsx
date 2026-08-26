@@ -132,8 +132,9 @@ const OrganizationMembers = () => {
   ================================= */
 
   if (error) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-4">
+   return (
+
+    <div className="text-white">
 
         <div className="max-w-md rounded-xl border border-red-500/30 bg-slate-900 p-8 text-center">
 

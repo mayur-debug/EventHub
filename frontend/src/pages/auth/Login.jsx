@@ -29,39 +29,50 @@ const Login = () => {
     });
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    setLoading(true);
+    setError("");
 
-      const data = await loginUser({
-        ...form,
-        workspaceType,
-      });
-      
-      setAuthToken(data.accessToken);
+    const data = await loginUser({
+      ...form,
+      workspaceType,
+    });
 
-      dispatch(
-        setCredentials({
-          user: data.user,
-          accessToken: data.accessToken,
-          workspaceType: data.workspaceType,
-        })
+    if (!data.success) {
+      throw new Error(
+        data.message || "Login failed"
       );
-      
-
-      navigate("/dashboard");
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Unable to login"
-      );
-    } finally {
-      setLoading(false);
     }
-  };
+
+    setAuthToken(data.accessToken);
+
+    dispatch(
+      setCredentials({
+        user: data.user,
+        accessToken: data.accessToken,
+        workspaceType: data.workspaceType,
+      })
+    );
+
+    navigate("/workspace", {
+      replace: true,
+    });
+
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+
+    setError(
+      error.response?.data?.message ||
+      error.message ||
+      "Unable to login"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-4">
