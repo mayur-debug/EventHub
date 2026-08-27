@@ -7,6 +7,7 @@ const userRoutes = require("./routes/userRoutes");
 const organizationRoutes = require(
   "./routes/organizationRoutes"
 );
+const eventRoutes = require("./routes/eventRoutes");
 
 const app = express();
 
@@ -72,6 +73,8 @@ app.use(
   "/api/organizations",
   organizationRoutes
 );
+
+app.use("/api/events", eventRoutes);
 
 /* ================================
    EXPORT

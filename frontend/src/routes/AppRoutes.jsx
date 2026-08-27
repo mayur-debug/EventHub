@@ -22,7 +22,9 @@ import IndividualDashboard from "../pages/individual/IndividualDashboard";
 
 import OrganizationLayout from "../layouts/OrganizationLayout";
 
-import OrganizationPlaceholder from "../pages/organization/OrganizationPlaceholder";  
+import OrganizationPlaceholder from "../pages/organization/OrganizationPlaceholder";
+
+import CreateEvent from "../pages/event/CreateEvent";
 
 
 const AppRoutes = () => {
@@ -30,7 +32,9 @@ const AppRoutes = () => {
     <BrowserRouter>
       <Routes>
 
-        {/* Public Routes */}
+        {/* =========================
+            PUBLIC ROUTES
+        ========================= */}
 
         <Route
           path="/login"
@@ -42,109 +46,154 @@ const AppRoutes = () => {
           element={<Register />}
         />
 
-        {/* Protected Routes */}
+
+        {/* =========================
+            PROTECTED ROUTES
+        ========================= */}
 
         <Route element={<ProtectedRoute />}>
+
+          {/* WORKSPACE */}
 
           <Route
             path="/workspace"
             element={<WorkspaceSelection />}
           />
+
           <Route
-          path="/invitations"
-          element={<Invitations />}
-        />
-          {/* Organization */}
+            path="/invitations"
+            element={<Invitations />}
+          />
 
-          {/* ORGANIZATION */}
 
-        <Route
-          path="/organization"
-          element={<OrganizationList />}
-        />
+          {/* =========================
+              ORGANIZATION LIST
+          ========================= */}
 
-        <Route
-          path="/organization/create"
-          element={<CreateOrganization />}
-        />
-
-        {/* ORGANIZATION WORKSPACE */}
-
-        <Route
-          path="/organization/:organizationId"
-          element={<OrganizationLayout />}
-        >
           <Route
-            index
-            element={<OrganizationDashboard />}
+            path="/organization"
+            element={<OrganizationList />}
           />
 
           <Route
-            path="events"
-            element={
-              <OrganizationPlaceholder
-                title="Events"
-                icon="📅"
-              />
-            }
+            path="/organization/create"
+            element={<CreateOrganization />}
           />
 
-          <Route
-            path="members"
-            element={<OrganizationMembers />}
-          />
+
+          {/* =========================
+              ORGANIZATION WORKSPACE
+          ========================= */}
 
           <Route
-            path="teams"
-            element={
-              <OrganizationPlaceholder
-                title="Teams"
-                icon="🤝"
-              />
-            }
-          />
+            path="/organization/:organizationId"
+            element={<OrganizationLayout />}
+          >
 
-          <Route
-            path="budget"
-            element={
-              <OrganizationPlaceholder
-                title="Budget"
-                icon="💰"
-              />
-            }
-          />
+            {/* ORGANIZATION DASHBOARD */}
 
-          <Route
-            path="analytics"
-            element={
-              <OrganizationPlaceholder
-                title="Analytics"
-                icon="📊"
-              />
-            }
-          />
+            <Route
+              index
+              element={<OrganizationDashboard />}
+            />
 
-          <Route
-            path="activity"
-            element={
-              <OrganizationPlaceholder
-                title="Activity"
-                icon="🔔"
-              />
-            }
-          />
 
-          <Route
-            path="settings"
-            element={
-              <OrganizationPlaceholder
-                title="Organization Settings"
-                icon="⚙️"
-              />
-            }
-          />
-        </Route>
-          {/* Team */}
+            {/* EVENTS */}
+
+            <Route
+              path="events"
+              element={
+                <OrganizationPlaceholder
+                  title="Events"
+                  icon="📅"
+                />
+              }
+            />
+
+            <Route
+              path="events/create"
+              element={<CreateEvent />}
+            />
+
+
+            {/* MEMBERS */}
+
+            <Route
+              path="members"
+              element={<OrganizationMembers />}
+            />
+
+
+            {/* TEAMS */}
+
+            <Route
+              path="teams"
+              element={
+                <OrganizationPlaceholder
+                  title="Teams"
+                  icon="🤝"
+                />
+              }
+            />
+
+
+            {/* BUDGET */}
+
+            <Route
+              path="budget"
+              element={
+                <OrganizationPlaceholder
+                  title="Budget"
+                  icon="💰"
+                />
+              }
+            />
+
+
+            {/* ANALYTICS */}
+
+            <Route
+              path="analytics"
+              element={
+                <OrganizationPlaceholder
+                  title="Analytics"
+                  icon="📊"
+                />
+              }
+            />
+
+
+            {/* ACTIVITY */}
+
+            <Route
+              path="activity"
+              element={
+                <OrganizationPlaceholder
+                  title="Activity"
+                  icon="🔔"
+                />
+              }
+            />
+
+
+            {/* SETTINGS */}
+
+            <Route
+              path="settings"
+              element={
+                <OrganizationPlaceholder
+                  title="Organization Settings"
+                  icon="⚙️"
+                />
+              }
+            />
+
+          </Route>
+
+
+          {/* =========================
+              TEAM
+          ========================= */}
 
           <Route
             path="/team"
@@ -155,7 +204,10 @@ const AppRoutes = () => {
             }
           />
 
-          {/* Individual */}
+
+          {/* =========================
+              INDIVIDUAL
+          ========================= */}
 
           <Route
             path="/individual"
@@ -164,7 +216,10 @@ const AppRoutes = () => {
 
         </Route>
 
-        {/* Default */}
+
+        {/* =========================
+            DEFAULT
+        ========================= */}
 
         <Route
           path="*"
