@@ -186,10 +186,15 @@ const Events = () => {
 
             {events.map((event) => (
 
-              <div
-                key={event._id}
-                className="rounded-xl border border-slate-800 bg-slate-900 p-6"
-              >
+             <div
+  key={event._id}
+  onClick={() =>
+    navigate(
+      `/organization/${organizationId}/events/${event._id}`
+    )
+  }
+  className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900 p-6 transition hover:border-blue-500 hover:bg-slate-800"
+>
 
                 <div className="flex items-start justify-between gap-4">
 

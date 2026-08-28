@@ -5,31 +5,65 @@ import {
   Navigate,
 } from "react-router-dom";
 
+// =========================
 // AUTH PAGES
+// =========================
+
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import WorkspaceSelection from "../pages/auth/WorkspaceSelection";
 
+
+// =========================
 // PROTECTED ROUTE
+// =========================
+
 import ProtectedRoute from "./ProtectedRoute";
 
+
+// =========================
 // ORGANIZATION PAGES
+// =========================
+
 import OrganizationList from "../pages/organization/OrganizationList";
+
 import CreateOrganization from "../pages/organization/CreateOrganization";
+
 import OrganizationDashboard from "../pages/organization/OrganizationDashboard";
+
 import OrganizationMembers from "../pages/organization/OrganizationMembers";
+
 import Invitations from "../pages/organization/Invitations";
+
 import OrganizationPlaceholder from "../pages/organization/OrganizationPlaceholder";
 
+
+// =========================
 // ORGANIZATION LAYOUT
+// =========================
+
 import OrganizationLayout from "../layouts/OrganizationLayout";
 
+
+// =========================
 // EVENT PAGES
+// =========================
+
 import Events from "../pages/event/Events";
+
 import CreateEvent from "../pages/event/CreateEvent";
 
+import EventDetails from "../pages/event/EventDetails";
+
+import EditEvent from "../pages/event/EditEvent";
+
+
+// =========================
 // INDIVIDUAL PAGE
+// =========================
+
 import IndividualDashboard from "../pages/individual/IndividualDashboard";
+
 
 
 const AppRoutes = () => {
@@ -119,6 +153,7 @@ const AppRoutes = () => {
               element={<Events />}
             />
 
+
             {/* CREATE EVENT */}
 
             <Route
@@ -126,6 +161,20 @@ const AppRoutes = () => {
               element={<CreateEvent />}
             />
 
+
+            {/* EVENT DETAILS */}
+
+            <Route
+              path="events/:eventId"
+              element={<EventDetails />}
+            />
+
+            {/* EDIT EVENT */}
+
+            <Route
+              path="events/:eventId/edit"
+              element={<EditEvent />}
+            />
 
             {/* =========================
                 MEMBERS

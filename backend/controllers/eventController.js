@@ -1,6 +1,11 @@
 const Event = require("../models/Event");
 const Organization = require("../models/Organization");
 
+
+// =========================
+// CREATE EVENT
+// =========================
+
 const createEvent = async (req, res) => {
   try {
     const {
@@ -75,7 +80,9 @@ const createEvent = async (req, res) => {
 };
 
 
+// =========================
 // GET ORGANIZATION EVENTS
+// =========================
 
 const getOrganizationEvents = async (
   req,
@@ -110,7 +117,169 @@ const getOrganizationEvents = async (
 };
 
 
+// =========================
+// GET SINGLE EVENT
+// =========================
+
+const getEventById = async (
+  req,
+  res
+) => {
+  try {
+    const { eventId } = req.params;
+
+    const event = await Event.findById(eventId)
+      .populate("organization", "name")
+      .populate(
+        "createdBy",
+        "name email"
+      );
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      event,
+    });
+
+  } catch (error) {
+    console.error(
+      "GET EVENT ERROR:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "Unable to fetch event",
+    });
+  }
+};
+
+
+// =========================
+// UPDATE EVENT
+// =========================
+
+const updateEvent = async (
+  req,
+  res
+) => {
+  try {
+    const { eventId } = req.params;
+
+    const {
+      name,
+      description,
+      startDate,
+      endDate,
+      location,
+    } = req.body;
+
+    if (!name || !startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Event name, start date and end date are required",
+      });
+    }
+
+    const event = await Event.findById(
+      eventId
+    );
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    event.name = name;
+    event.description = description;
+    event.startDate = startDate;
+    event.endDate = endDate;
+    event.location = location;
+
+    await event.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      event,
+    });
+
+  } catch (error) {
+    console.error(
+      "UPDATE EVENT ERROR:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        error.message ||
+        "Unable to update event",
+    });
+  }
+};
+
+
+// =========================
+// DELETE EVENT
+// =========================
+
+const deleteEvent = async (
+  req,
+  res
+) => {
+  try {
+    const { eventId } = req.params;
+
+    const event = await Event.findById(
+      eventId
+    );
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    await Event.findByIdAndDelete(
+      eventId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+    });
+
+  } catch (error) {
+    console.error(
+      "DELETE EVENT ERROR:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "Unable to delete event",
+    });
+  }
+};
+
+
 module.exports = {
   createEvent,
   getOrganizationEvents,
+  getEventById,
+  updateEvent,
+  deleteEvent,
 };
