@@ -8,6 +8,12 @@ const eventSchema = new mongoose.Schema(
       trim: true,
     },
 
+    slug: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
     description: {
       type: String,
       default: "",
@@ -45,4 +51,14 @@ const eventSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("Event", eventSchema);
+// One organization cannot have two events
+// with the same slug
+eventSchema.index(
+  { organization: 1, slug: 1 },
+  { unique: true }
+);
+
+module.exports = mongoose.model(
+  "Event",
+  eventSchema
+);

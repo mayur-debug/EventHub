@@ -5,31 +5,37 @@ import {
   Navigate,
 } from "react-router-dom";
 
+// AUTH PAGES
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import WorkspaceSelection from "../pages/auth/WorkspaceSelection";
 
+// PROTECTED ROUTE
 import ProtectedRoute from "./ProtectedRoute";
 
+// ORGANIZATION PAGES
 import OrganizationList from "../pages/organization/OrganizationList";
 import CreateOrganization from "../pages/organization/CreateOrganization";
 import OrganizationDashboard from "../pages/organization/OrganizationDashboard";
 import OrganizationMembers from "../pages/organization/OrganizationMembers";
-
 import Invitations from "../pages/organization/Invitations";
-
-import IndividualDashboard from "../pages/individual/IndividualDashboard";
-
-import OrganizationLayout from "../layouts/OrganizationLayout";
-
 import OrganizationPlaceholder from "../pages/organization/OrganizationPlaceholder";
 
+// ORGANIZATION LAYOUT
+import OrganizationLayout from "../layouts/OrganizationLayout";
+
+// EVENT PAGES
+import Events from "../pages/event/Events";
 import CreateEvent from "../pages/event/CreateEvent";
+
+// INDIVIDUAL PAGE
+import IndividualDashboard from "../pages/individual/IndividualDashboard";
 
 
 const AppRoutes = () => {
   return (
     <BrowserRouter>
+
       <Routes>
 
         {/* =========================
@@ -53,7 +59,9 @@ const AppRoutes = () => {
 
         <Route element={<ProtectedRoute />}>
 
-          {/* WORKSPACE */}
+          {/* =========================
+              WORKSPACE
+          ========================= */}
 
           <Route
             path="/workspace"
@@ -90,7 +98,9 @@ const AppRoutes = () => {
             element={<OrganizationLayout />}
           >
 
-            {/* ORGANIZATION DASHBOARD */}
+            {/* =========================
+                ORGANIZATION DASHBOARD
+            ========================= */}
 
             <Route
               index
@@ -98,17 +108,18 @@ const AppRoutes = () => {
             />
 
 
-            {/* EVENTS */}
+            {/* =========================
+                EVENTS
+            ========================= */}
+
+            {/* EVENT LIST */}
 
             <Route
               path="events"
-              element={
-                <OrganizationPlaceholder
-                  title="Events"
-                  icon="📅"
-                />
-              }
+              element={<Events />}
             />
+
+            {/* CREATE EVENT */}
 
             <Route
               path="events/create"
@@ -116,7 +127,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* MEMBERS */}
+            {/* =========================
+                MEMBERS
+            ========================= */}
 
             <Route
               path="members"
@@ -124,7 +137,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* TEAMS */}
+            {/* =========================
+                TEAMS
+            ========================= */}
 
             <Route
               path="teams"
@@ -137,7 +152,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* BUDGET */}
+            {/* =========================
+                BUDGET
+            ========================= */}
 
             <Route
               path="budget"
@@ -150,7 +167,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* ANALYTICS */}
+            {/* =========================
+                ANALYTICS
+            ========================= */}
 
             <Route
               path="analytics"
@@ -163,7 +182,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* ACTIVITY */}
+            {/* =========================
+                ACTIVITY
+            ========================= */}
 
             <Route
               path="activity"
@@ -176,7 +197,9 @@ const AppRoutes = () => {
             />
 
 
-            {/* SETTINGS */}
+            {/* =========================
+                SETTINGS
+            ========================= */}
 
             <Route
               path="settings"
@@ -198,7 +221,7 @@ const AppRoutes = () => {
           <Route
             path="/team"
             element={
-              <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+              <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
                 Team Dashboard
               </div>
             }
@@ -218,17 +241,24 @@ const AppRoutes = () => {
 
 
         {/* =========================
-            DEFAULT
+            DEFAULT ROUTE
         ========================= */}
 
         <Route
           path="*"
-          element={<Navigate to="/login" replace />}
+          element={
+            <Navigate
+              to="/login"
+              replace
+            />
+          }
         />
 
       </Routes>
+
     </BrowserRouter>
   );
 };
+
 
 export default AppRoutes;
