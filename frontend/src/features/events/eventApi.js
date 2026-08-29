@@ -19,7 +19,7 @@ export const createEvent = async (
 
 
 // =========================
-// GET ALL ORGANIZATION EVENTS
+// GET ORGANIZATION EVENTS
 // =========================
 
 export const getOrganizationEvents = async (
@@ -74,6 +74,71 @@ export const deleteEvent = async (
 ) => {
   const response = await api.delete(
     `/events/${eventId}`
+  );
+
+  return response.data;
+};
+
+
+// ==================================================
+// EVENT REGISTRATION
+// ==================================================
+
+
+// =========================
+// REGISTER FOR EVENT
+// =========================
+
+export const registerForEvent = async (
+  eventId
+) => {
+  const response = await api.post(
+    `/event-registrations/${eventId}/register`
+  );
+
+  return response.data;
+};
+
+
+// =========================
+// CANCEL REGISTRATION
+// =========================
+
+export const cancelRegistration = async (
+  eventId
+) => {
+  const response = await api.delete(
+    `/event-registrations/${eventId}/register`
+  );
+
+  return response.data;
+};
+
+
+// =========================
+// CHECK MY REGISTRATION
+// =========================
+
+export const getMyRegistration = async (
+  eventId
+) => {
+  const response = await api.get(
+    `/event-registrations/${eventId}/my-registration`
+  );
+
+  return response.data;
+};
+
+
+// =========================
+// GET EVENT PARTICIPANTS
+// =========================
+
+export const getEventParticipants = async (
+  eventId
+) => {
+  const response = await api.get(
+    `/event-registrations/${eventId}/participants`
   );
 
   return response.data;

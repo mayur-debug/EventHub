@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   useNavigate,
@@ -11,11 +8,13 @@ import {
 import {
   getEventById,
   deleteEvent,
+  registerForEvent,
+  cancelRegistration,
+  getMyRegistration,
 } from "../../features/events/eventApi";
 
 
 const EventDetails = () => {
-
   const navigate = useNavigate();
 
   const {
@@ -24,17 +23,25 @@ const EventDetails = () => {
   } = useParams();
 
 
-  const [event, setEvent] =
-    useState(null);
+  const [event, setEvent] = useState(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
-  const [deleting, setDeleting] =
+  const [deleting, setDeleting] = useState(false);
+
+
+  // Registration state
+
+  const [registered, setRegistered] =
     useState(false);
+
+  const [registrationLoading, setRegistrationLoading] =
+    useState(false);
+
+  const [registrationError, setRegistrationError] =
+    useState("");
 
 
   // =========================
@@ -42,13 +49,9 @@ const EventDetails = () => {
   // =========================
 
   useEffect(() => {
-
     const fetchEvent = async () => {
-
       try {
-
         setLoading(true);
-
         setError("");
 
         const data =
@@ -57,7 +60,6 @@ const EventDetails = () => {
         setEvent(data.event);
 
       } catch (error) {
-
         console.error(
           "GET EVENT ERROR:",
           error
@@ -69,11 +71,8 @@ const EventDetails = () => {
         );
 
       } finally {
-
         setLoading(false);
-
       }
-
     };
 
 
@@ -85,15 +84,100 @@ const EventDetails = () => {
 
 
   // =========================
+  // CHECK REGISTRATION
+  // =========================
+
+  useEffect(() => {
+    const checkRegistration = async () => {
+      try {
+        const data =
+          await getMyRegistration(eventId);
+
+        setRegistered(
+          data.registered
+        );
+
+      } catch (error) {
+        console.error(
+          "CHECK REGISTRATION ERROR:",
+          error
+        );
+      }
+    };
+
+
+    if (eventId) {
+      checkRegistration();
+    }
+
+  }, [eventId]);
+
+
+  // =========================
+  // REGISTER / CANCEL
+  // =========================
+
+  const handleRegistration = async () => {
+    try {
+      setRegistrationLoading(true);
+
+      setRegistrationError("");
+
+
+      if (registered) {
+
+        await cancelRegistration(
+          eventId
+        );
+
+        setRegistered(false);
+
+      } else {
+
+        await registerForEvent(
+          eventId
+        );
+
+        setRegistered(true);
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "REGISTRATION ERROR:",
+        error
+      );
+
+      setRegistrationError(
+        error.response?.data?.message ||
+        "Unable to update registration"
+      );
+
+    } finally {
+
+      setRegistrationLoading(false);
+
+    }
+  };
+
+
+  // =========================
   // DELETE EVENT
   // =========================
 
   const handleDelete = async () => {
 
+    if (!event) {
+      return;
+    }
+
+
     const confirmed =
       window.confirm(
         `Are you sure you want to delete "${event.name}"?`
       );
+
 
     if (!confirmed) {
       return;
@@ -103,6 +187,9 @@ const EventDetails = () => {
     try {
 
       setDeleting(true);
+
+      setError("");
+
 
       await deleteEvent(eventId);
 
@@ -125,9 +212,7 @@ const EventDetails = () => {
       );
 
       setDeleting(false);
-
     }
-
   };
 
 
@@ -136,17 +221,11 @@ const EventDetails = () => {
   // =========================
 
   if (loading) {
-
     return (
-
       <div className="flex items-center justify-center py-20 text-white">
-
         Loading event...
-
       </div>
-
     );
-
   }
 
 
@@ -155,19 +234,16 @@ const EventDetails = () => {
   // =========================
 
   if (error && !event) {
-
     return (
-
       <div className="flex flex-col items-center justify-center py-20 text-white">
 
         <p className="text-red-400">
-
           {error}
-
         </p>
 
 
         <button
+          type="button"
           onClick={() =>
             navigate(
               `/organization/${organizationId}/events`
@@ -175,98 +251,112 @@ const EventDetails = () => {
           }
           className="mt-6 rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-500"
         >
-
           Back to Events
-
         </button>
 
       </div>
-
     );
+  }
 
+
+  if (!event) {
+    return null;
   }
 
 
   // =========================
-  // UI
+  // PAGE
   // =========================
 
   return (
-
     <div className="text-white">
 
 
-      {/* HEADER */}
+      {/* =========================
+          HEADER
+      ========================= */}
 
       <div className="border-b border-slate-800 bg-slate-900">
 
-        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-8 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mx-auto max-w-5xl px-6 py-8">
 
 
-          <div>
+          {/* BACK */}
 
-            <button
-              onClick={() =>
-                navigate(
-                  `/organization/${organizationId}/events`
-                )
-              }
-              className="mb-4 text-sm text-slate-400 hover:text-white"
-            >
-
-              ← Back to Events
-
-            </button>
-
-
-            <h1 className="text-3xl font-bold">
-
-              {event?.name}
-
-            </h1>
+          <button
+            type="button"
+            onClick={() =>
+              navigate(
+                `/organization/${organizationId}/events`
+              )
+            }
+            className="mb-5 text-sm text-slate-400 hover:text-white"
+          >
+            ← Back to Events
+          </button>
 
 
-            <p className="mt-2 text-slate-400">
+          {/* TITLE + ACTIONS */}
 
-              Event details and information.
-
-            </p>
-
-          </div>
+          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
 
 
-          {/* ACTION BUTTONS */}
+            <div className="flex items-center gap-4">
 
-          <div className="flex gap-3">
-
-
-            <button
-              onClick={() =>
-                navigate(
-                  `/organization/${organizationId}/events/${eventId}/edit`
-                )
-              }
-              disabled={deleting}
-              className="rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-500 disabled:opacity-50"
-            >
-
-              ✏️ Edit Event
-
-            </button>
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600 text-2xl">
+                📅
+              </div>
 
 
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="rounded-lg bg-red-600 px-5 py-3 font-semibold hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+              <div>
 
-              {deleting
-                ? "Deleting..."
-                : "🗑️ Delete"}
+                <h1 className="text-3xl font-bold">
+                  {event.name}
+                </h1>
 
-            </button>
+                <p className="mt-1 text-slate-400">
+                  Event Details
+                </p>
 
+              </div>
+
+            </div>
+
+
+            {/* EVENT MANAGEMENT */}
+
+            <div className="flex flex-wrap gap-3">
+
+              {/* EDIT */}
+
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/organization/${organizationId}/events/${eventId}/edit`
+                  )
+                }
+                disabled={deleting}
+                className="rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-500 disabled:opacity-50"
+              >
+                ✏️ Edit Event
+              </button>
+
+
+              {/* DELETE */}
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="rounded-lg bg-red-600 px-5 py-3 font-semibold transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {deleting
+                  ? "Deleting..."
+                  : "🗑️ Delete"}
+              </button>
+
+            </div>
 
           </div>
 
@@ -275,196 +365,264 @@ const EventDetails = () => {
       </div>
 
 
-      {/* MAIN CONTENT */}
+      {/* =========================
+          CONTENT
+      ========================= */}
 
       <main className="mx-auto max-w-5xl px-6 py-10">
 
 
-        {/* ERROR MESSAGE */}
+        {/* ERROR */}
 
         {error && (
-
           <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-400">
-
             {error}
-
           </div>
-
         )}
 
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+        <div className="grid gap-8 lg:grid-cols-3">
 
 
-          {/* DESCRIPTION */}
+          {/* =========================
+              MAIN
+          ========================= */}
 
-          <section>
-
-            <h2 className="text-xl font-bold">
-
-              Description
-
-            </h2>
+          <div className="space-y-8 lg:col-span-2">
 
 
-            <p className="mt-3 leading-7 text-slate-400">
+            {/* DESCRIPTION */}
 
-              {event?.description ||
-                "No description provided for this event."}
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
 
-            </p>
-
-          </section>
-
-
-          {/* EVENT INFORMATION */}
-
-          <section className="mt-10 border-t border-slate-800 pt-8">
+              <h2 className="text-xl font-bold">
+                About this Event
+              </h2>
 
 
-            <h2 className="text-xl font-bold">
+              <p className="mt-4 leading-7 text-slate-400">
+                {event.description ||
+                  "No description has been provided for this event."}
+              </p>
 
-              Event Information
-
-            </h2>
-
-
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
+            </div>
 
 
-              {/* START DATE */}
+            {/* EVENT INFORMATION */}
 
-              <div className="rounded-xl bg-slate-800 p-5">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
 
-                <p className="text-sm text-slate-400">
-
-                  📅 Start Date
-
-                </p>
+              <h2 className="text-xl font-bold">
+                Event Information
+              </h2>
 
 
-                <p className="mt-2 font-semibold">
+              <div className="mt-6 grid gap-5 md:grid-cols-2">
 
-                  {event?.startDate &&
-                    new Date(
+
+                {/* START */}
+
+                <div className="rounded-xl bg-slate-800 p-5">
+
+                  <p className="text-sm text-slate-400">
+                    📅 Start Date
+                  </p>
+
+                  <p className="mt-2 font-semibold">
+                    {new Date(
                       event.startDate
                     ).toLocaleString()}
+                  </p>
 
-                </p>
-
-              </div>
-
-
-              {/* END DATE */}
-
-              <div className="rounded-xl bg-slate-800 p-5">
-
-                <p className="text-sm text-slate-400">
-
-                  🏁 End Date
-
-                </p>
+                </div>
 
 
-                <p className="mt-2 font-semibold">
+                {/* END */}
 
-                  {event?.endDate &&
-                    new Date(
+                <div className="rounded-xl bg-slate-800 p-5">
+
+                  <p className="text-sm text-slate-400">
+                    🏁 End Date
+                  </p>
+
+                  <p className="mt-2 font-semibold">
+                    {new Date(
                       event.endDate
                     ).toLocaleString()}
+                  </p>
 
-                </p>
-
-              </div>
-
-
-              {/* LOCATION */}
-
-              <div className="rounded-xl bg-slate-800 p-5">
-
-                <p className="text-sm text-slate-400">
-
-                  📍 Location
-
-                </p>
+                </div>
 
 
-                <p className="mt-2 font-semibold">
+                {/* LOCATION */}
 
-                  {event?.location ||
-                    "No location specified"}
+                <div className="rounded-xl bg-slate-800 p-5">
 
-                </p>
+                  <p className="text-sm text-slate-400">
+                    📍 Location
+                  </p>
 
-              </div>
+                  <p className="mt-2 font-semibold">
+                    {event.location ||
+                      "No location specified"}
+                  </p>
 
-
-              {/* ORGANIZATION */}
-
-              <div className="rounded-xl bg-slate-800 p-5">
-
-                <p className="text-sm text-slate-400">
-
-                  🏢 Organization
-
-                </p>
+                </div>
 
 
-                <p className="mt-2 font-semibold">
+                {/* ORGANIZATION */}
 
-                  {event?.organization?.name ||
-                    "Organization"}
+                <div className="rounded-xl bg-slate-800 p-5">
 
-                </p>
+                  <p className="text-sm text-slate-400">
+                    🏢 Organization
+                  </p>
+
+                  <p className="mt-2 font-semibold">
+                    {event.organization?.name ||
+                      "Organization"}
+                  </p>
+
+                </div>
 
               </div>
-
 
             </div>
 
-          </section>
+
+            {/* CREATED BY */}
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+
+              <h2 className="text-xl font-bold">
+                Created By
+              </h2>
 
 
-          {/* CREATED BY */}
+              <div className="mt-5 rounded-xl bg-slate-800 p-5">
 
-          <section className="mt-8 border-t border-slate-800 pt-8">
+                <p className="font-semibold">
 
-            <h2 className="text-xl font-bold">
+                  {event.createdBy?.firstName
+                    ? `${event.createdBy.firstName} ${event.createdBy.lastName || ""}`
+                    : event.createdBy?.name ||
+                      "Unknown"}
 
-              Created By
-
-            </h2>
+                </p>
 
 
-            <div className="mt-4 rounded-xl bg-slate-800 p-5">
+                <p className="mt-1 text-sm text-slate-400">
+                  {event.createdBy?.email || ""}
+                </p>
 
-              <p className="font-semibold">
+              </div>
 
-                {event?.createdBy?.name ||
-                  "Unknown"}
+            </div>
 
+          </div>
+
+
+          {/* =========================
+              SIDEBAR
+          ========================= */}
+
+          <div>
+
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+
+
+              <h2 className="text-lg font-bold">
+                Event Registration
+              </h2>
+
+
+              <p className="mt-2 text-sm text-slate-400">
+                Register to attend this event.
               </p>
 
 
-              <p className="mt-1 text-sm text-slate-400">
+              {/* REGISTRATION ERROR */}
 
-                {event?.createdBy?.email || ""}
+              {registrationError && (
+                <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
+                  {registrationError}
+                </div>
+              )}
 
+
+              {/* REGISTER BUTTON */}
+
+              <button
+                type="button"
+                onClick={handleRegistration}
+                disabled={registrationLoading}
+                className={`mt-5 w-full rounded-lg px-5 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                  registered
+                    ? "bg-red-600 hover:bg-red-500"
+                    : "bg-blue-600 hover:bg-blue-500"
+                }`}
+              >
+
+                {registrationLoading
+                  ? "Please wait..."
+                  : registered
+                    ? "Cancel Registration"
+                    : "Register for Event"}
+
+              </button>
+
+
+              {/* STATUS */}
+
+              {registered && (
+                <div className="mt-4 rounded-lg border border-green-500/20 bg-green-500/10 p-3 text-center text-sm text-green-400">
+
+                  ✓ You are registered for this event
+
+                </div>
+              )}
+
+            </div>
+
+
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/organization/${organizationId}/events/${eventId}/participants`
+                  )
+                }
+                className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-5 py-3 font-semibold transition hover:bg-slate-700"
+              >
+                👥 View Participants
+              </button>
+
+            {/* ORGANIZATION */}
+
+            <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+
+              <p className="text-sm text-slate-500">
+                Organized by
+              </p>
+
+
+              <p className="mt-2 text-lg font-semibold">
+                {event.organization?.name ||
+                  "Organization"}
               </p>
 
             </div>
 
-          </section>
 
+          </div>
 
         </div>
 
       </main>
 
     </div>
-
   );
-
 };
 
 

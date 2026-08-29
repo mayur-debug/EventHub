@@ -1,6 +1,8 @@
 const Event = require("../models/Event");
 const Organization = require("../models/Organization");
-
+const OrganizationMember = require(
+  "../models/OrganizationMember"
+);
 
 // =========================
 // CREATE EVENT
@@ -25,6 +27,7 @@ const createEvent = async (req, res) => {
           "Event name, start date and end date are required",
       });
     }
+    
 
     const organization = await Organization.findById(
       organizationId
@@ -36,6 +39,20 @@ const createEvent = async (req, res) => {
         message: "Organization not found",
       });
     }
+    const membership =
+  await OrganizationMember.findOne({
+    organization: organizationId,
+    user: req.user._id,
+    status: "active",
+  });
+
+if (!membership) {
+  return res.status(403).json({
+    success: false,
+    message:
+      "You do not have permission to create events for this organization",
+  });
+}
 
     const slug =
       name
@@ -90,6 +107,24 @@ const getOrganizationEvents = async (
 ) => {
   try {
     const { organizationId } = req.params;
+    const OrganizationMember = require(
+  "../models/OrganizationMember"
+);
+
+const membership =
+  await OrganizationMember.findOne({
+    organization: organizationId,
+    user: req.user._id,
+    status: "active",
+  });
+
+if (!membership) {
+  return res.status(403).json({
+    success: false,
+    message:
+      "You do not have permission to view these events",
+  });
+}
 
     const events = await Event.find({
       organization: organizationId,
