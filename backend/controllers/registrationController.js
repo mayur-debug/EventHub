@@ -148,8 +148,55 @@ const checkRegistration =
     }
   };
 
+  // =========================
+// GET MY REGISTERED EVENTS
+// =========================
+
+const getMyRegistrations = async (
+  req,
+  res
+) => {
+  try {
+    const registrations =
+      await EventRegistration.find({
+        user: req.user._id,
+        status: "registered",
+      })
+        .populate({
+          path: "event",
+          select:
+            "name description startDate endDate location organization",
+          populate: {
+            path: "organization",
+            select: "name",
+          },
+        })
+        .sort({
+          createdAt: -1,
+        });
+
+    return res.status(200).json({
+      success: true,
+      registrations,
+    });
+
+  } catch (error) {
+
+    console.error(
+      "GET MY REGISTRATIONS ERROR:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load your events",
+    });
+  }
+};
+
 
 module.exports = {
   registerForEvent,
   checkRegistration,
+    getMyRegistrations,
 };

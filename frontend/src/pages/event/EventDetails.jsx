@@ -11,6 +11,7 @@ import {
   registerForEvent,
   cancelRegistration,
   getMyRegistration,
+  getEventParticipants,
 } from "../../features/events/eventApi";
 
 
@@ -62,7 +63,8 @@ const EventDetails = () => {
   const [registrationMessage, setRegistrationMessage] =
     useState("");
 
-
+const [participantCount, setParticipantCount] =
+  useState(0);
   // =========================
   // FETCH EVENT
   // =========================
@@ -80,6 +82,14 @@ const EventDetails = () => {
           await getEventById(eventId);
 
         setEvent(data.event);
+        const participants =
+  await getEventParticipants(eventId);
+
+setParticipantCount(
+  participants.totalParticipants ||
+  participants.participants?.length ||
+  0
+);
 
       } catch (error) {
 
@@ -178,6 +188,10 @@ const EventDetails = () => {
 
         setRegistered(true);
 
+        setParticipantCount(
+  (current) => current + 1
+);
+
 
         setRegistrationMessage(
           "You are successfully registered for this event."
@@ -233,6 +247,10 @@ const EventDetails = () => {
 
 
         setRegistered(false);
+
+        setParticipantCount(
+  (current) => Math.max(0, current - 1)
+);
 
 
         setRegistrationMessage(
@@ -660,6 +678,29 @@ const EventDetails = () => {
               <p className="mt-2 text-sm text-slate-400">
                 Register to attend this event.
               </p>
+              <div className="mt-5 flex items-center justify-between rounded-xl bg-slate-800 p-4">
+
+  <div className="flex items-center gap-3">
+
+    <div className="text-2xl">
+      👥
+    </div>
+
+    <div>
+
+      <p className="font-semibold">
+        {participantCount} Participants
+      </p>
+
+      <p className="text-xs text-slate-400">
+        Currently registered
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
 
 
               {/* REGISTRATION MESSAGE */}

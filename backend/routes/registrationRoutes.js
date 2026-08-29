@@ -9,6 +9,7 @@ const protect =
 const {
   registerForEvent,
   checkRegistration,
+   getMyRegistrations,
 } = require(
   "../controllers/registrationController"
 );
@@ -31,5 +32,14 @@ router.get(
   checkRegistration
 );
 
+// =========================
+// MY REGISTERED EVENTS
+// =========================
+
+router.get(
+  "/my-events",
+  protect,
+  getMyRegistrations
+);
 
 module.exports = router;

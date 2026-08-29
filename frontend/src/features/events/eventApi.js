@@ -126,3 +126,15 @@ export const getEventParticipants = async (
 
   return response.data;
 };
+
+// =========================
+// GET MY REGISTERED EVENTS
+// =========================
+
+export const getMyEvents = async () => {
+  const response = await api.get(
+    "/my-events"
+  );
+
+  return response.data;
+};

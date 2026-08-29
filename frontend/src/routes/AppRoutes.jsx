@@ -59,6 +59,8 @@ import EditEvent from "../pages/event/EditEvent";
 
 import EventParticipants from "../pages/event/EventParticipants";
 
+import MyEvents from "../pages/event/MyEvents";
+
 
 // =========================
 // INDIVIDUAL PAGE
@@ -108,6 +110,10 @@ const AppRoutes = () => {
             path="/invitations"
             element={<Invitations />}
           />
+          <Route
+  path="/my-events"
+  element={<MyEvents />}
+/>
 
 
           {/* =========================
@@ -117,6 +123,7 @@ const AppRoutes = () => {
           <Route
             path="/organization"
             element={<OrganizationList />}
+
           />
 
           <Route
@@ -181,6 +188,7 @@ const AppRoutes = () => {
               path="events/:eventId/edit"
               element={<EditEvent />}
             />
+
 
             {/* =========================
                 MEMBERS
