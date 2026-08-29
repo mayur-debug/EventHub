@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   useNavigate,
@@ -15,7 +12,6 @@ import {
 
 
 const EditEvent = () => {
-
   const navigate = useNavigate();
 
   const {
@@ -44,44 +40,6 @@ const EditEvent = () => {
 
 
   // =========================
-  // FORMAT DATE FOR INPUT
-  // =========================
-
-  const formatDateForInput = (date) => {
-
-    if (!date) return "";
-
-    const eventDate = new Date(date);
-
-    const year =
-      eventDate.getFullYear();
-
-    const month =
-      String(
-        eventDate.getMonth() + 1
-      ).padStart(2, "0");
-
-    const day =
-      String(
-        eventDate.getDate()
-      ).padStart(2, "0");
-
-    const hours =
-      String(
-        eventDate.getHours()
-      ).padStart(2, "0");
-
-    const minutes =
-      String(
-        eventDate.getMinutes()
-      ).padStart(2, "0");
-
-
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  };
-
-
-  // =========================
   // FETCH EVENT
   // =========================
 
@@ -92,13 +50,12 @@ const EditEvent = () => {
       try {
 
         setLoading(true);
-
         setError("");
 
+
         const data =
-          await getEventById(
-            eventId
-          );
+          await getEventById(eventId);
+
 
         const event = data.event;
 
@@ -109,15 +66,17 @@ const EditEvent = () => {
           description:
             event.description || "",
 
-          startDate:
-            formatDateForInput(
-              event.startDate
-            ),
+          startDate: event.startDate
+            ? formatDateForInput(
+                event.startDate
+              )
+            : "",
 
-          endDate:
-            formatDateForInput(
-              event.endDate
-            ),
+          endDate: event.endDate
+            ? formatDateForInput(
+                event.endDate
+              )
+            : "",
 
           location:
             event.location || "",
@@ -127,9 +86,10 @@ const EditEvent = () => {
       } catch (error) {
 
         console.error(
-          "GET EVENT ERROR:",
+          "GET EVENT FOR EDIT ERROR:",
           error
         );
+
 
         setError(
           error.response?.data?.message ||
@@ -146,16 +106,54 @@ const EditEvent = () => {
 
 
     if (eventId) {
-
       fetchEvent();
-
     }
 
   }, [eventId]);
 
 
   // =========================
-  // HANDLE INPUT CHANGE
+  // FORMAT DATE
+  // =========================
+
+  const formatDateForInput = (
+    date
+  ) => {
+
+    const value =
+      new Date(date);
+
+
+    const year =
+      value.getFullYear();
+
+    const month =
+      String(
+        value.getMonth() + 1
+      ).padStart(2, "0");
+
+    const day =
+      String(
+        value.getDate()
+      ).padStart(2, "0");
+
+    const hours =
+      String(
+        value.getHours()
+      ).padStart(2, "0");
+
+    const minutes =
+      String(
+        value.getMinutes()
+      ).padStart(2, "0");
+
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  };
+
+
+  // =========================
+  // CHANGE
   // =========================
 
   const handleChange = (event) => {
@@ -171,7 +169,7 @@ const EditEvent = () => {
 
 
   // =========================
-  // HANDLE SUBMIT
+  // SUBMIT
   // =========================
 
   const handleSubmit = async (
@@ -184,20 +182,27 @@ const EditEvent = () => {
     try {
 
       setSaving(true);
-
       setError("");
 
 
-      const data =
-        await updateEvent(
-          eventId,
-          form
+      if (
+        new Date(form.endDate) <=
+        new Date(form.startDate)
+      ) {
+
+        setError(
+          "End date must be after start date."
         );
 
+        setSaving(false);
 
-      console.log(
-        "EVENT UPDATED:",
-        data
+        return;
+      }
+
+
+      await updateEvent(
+        eventId,
+        form
       );
 
 
@@ -219,7 +224,6 @@ const EditEvent = () => {
         "Unable to update event"
       );
 
-
     } finally {
 
       setSaving(false);
@@ -236,24 +240,19 @@ const EditEvent = () => {
   if (loading) {
 
     return (
-
       <div className="flex items-center justify-center py-20 text-white">
-
         Loading event...
-
       </div>
-
     );
 
   }
 
 
   // =========================
-  // UI
+  // PAGE
   // =========================
 
   return (
-
     <div className="text-white">
 
 
@@ -261,8 +260,7 @@ const EditEvent = () => {
 
       <div className="border-b border-slate-800 bg-slate-900">
 
-        <div className="mx-auto max-w-3xl px-6 py-8">
-
+        <div className="mx-auto max-w-4xl px-6 py-8">
 
           <button
             type="button"
@@ -271,27 +269,20 @@ const EditEvent = () => {
                 `/organization/${organizationId}/events/${eventId}`
               )
             }
-            className="mb-3 text-sm text-slate-400 hover:text-white"
+            className="mb-4 text-sm text-slate-400 hover:text-white"
           >
-
             ← Back to Event
-
           </button>
 
 
           <h1 className="text-3xl font-bold">
-
             Edit Event
-
           </h1>
 
 
           <p className="mt-2 text-slate-400">
-
-            Update your event details.
-
+            Update your event information.
           </p>
-
 
         </div>
 
@@ -300,23 +291,20 @@ const EditEvent = () => {
 
       {/* FORM */}
 
-      <main className="mx-auto max-w-3xl px-6 py-10">
-
+      <main className="mx-auto max-w-4xl px-6 py-10">
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+          className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-8"
         >
 
 
-          {/* EVENT NAME */}
+          {/* NAME */}
 
           <div>
 
             <label className="mb-2 block text-sm font-medium">
-
               Event Name
-
             </label>
 
 
@@ -326,7 +314,7 @@ const EditEvent = () => {
               value={form.name}
               onChange={handleChange}
               required
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none transition focus:border-blue-500"
             />
 
           </div>
@@ -337,9 +325,7 @@ const EditEvent = () => {
           <div>
 
             <label className="mb-2 block text-sm font-medium">
-
               Description
-
             </label>
 
 
@@ -348,7 +334,7 @@ const EditEvent = () => {
               value={form.description}
               onChange={handleChange}
               rows="5"
-              className="w-full resize-none rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full resize-none rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none transition focus:border-blue-500"
             />
 
           </div>
@@ -358,15 +344,10 @@ const EditEvent = () => {
 
           <div className="grid gap-6 md:grid-cols-2">
 
-
-            {/* START DATE */}
-
             <div>
 
               <label className="mb-2 block text-sm font-medium">
-
                 Start Date
-
               </label>
 
 
@@ -376,20 +357,16 @@ const EditEvent = () => {
                 value={form.startDate}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none transition focus:border-blue-500"
               />
 
             </div>
 
 
-            {/* END DATE */}
-
             <div>
 
               <label className="mb-2 block text-sm font-medium">
-
                 End Date
-
               </label>
 
 
@@ -399,11 +376,10 @@ const EditEvent = () => {
                 value={form.endDate}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none transition focus:border-blue-500"
               />
 
             </div>
-
 
           </div>
 
@@ -413,9 +389,7 @@ const EditEvent = () => {
           <div>
 
             <label className="mb-2 block text-sm font-medium">
-
               Location
-
             </label>
 
 
@@ -425,7 +399,7 @@ const EditEvent = () => {
               value={form.location}
               onChange={handleChange}
               placeholder="Online or physical location"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none transition focus:border-blue-500"
             />
 
           </div>
@@ -435,7 +409,7 @@ const EditEvent = () => {
 
           {error && (
 
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
 
               {error}
 
@@ -448,7 +422,6 @@ const EditEvent = () => {
 
           <div className="flex justify-end gap-4 border-t border-slate-800 pt-6">
 
-
             <button
               type="button"
               onClick={() =>
@@ -458,37 +431,28 @@ const EditEvent = () => {
               }
               className="rounded-lg border border-slate-700 px-5 py-3 font-semibold hover:bg-slate-800"
             >
-
               Cancel
-
             </button>
 
 
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-6 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-
               {saving
                 ? "Saving..."
                 : "Save Changes"}
-
             </button>
 
-
           </div>
-
 
         </form>
 
       </main>
 
-
     </div>
-
   );
-
 };
 
 

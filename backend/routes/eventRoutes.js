@@ -10,6 +10,8 @@ const {
   getEventById,
   updateEvent,
   deleteEvent,
+   cancelRegistration,
+    getEventParticipants,
 } = require("../controllers/eventController");
 
 
@@ -34,6 +36,15 @@ router.get(
   getOrganizationEvents
 );
 
+// =========================
+// GET EVENT PARTICIPANTS
+// =========================
+
+router.get(
+  "/:eventId/participants",
+  protect,
+  getEventParticipants
+);
 
 // =========================
 // GET SINGLE EVENT
@@ -45,6 +56,15 @@ router.get(
   getEventById
 );
 
+// =========================
+// CANCEL REGISTRATION
+// =========================
+
+router.delete(
+  "/:eventId/register",
+  protect,
+  cancelRegistration
+);
 
 // =========================
 // UPDATE EVENT

@@ -15,6 +15,7 @@ import {
 
 
 const EventDetails = () => {
+
   const navigate = useNavigate();
 
   const {
@@ -23,24 +24,42 @@ const EventDetails = () => {
   } = useParams();
 
 
-  const [event, setEvent] = useState(null);
+  // =========================
+  // EVENT STATE
+  // =========================
 
-  const [loading, setLoading] = useState(true);
+  const [event, setEvent] =
+    useState(null);
 
-  const [error, setError] = useState("");
+  const [loading, setLoading] =
+    useState(true);
 
-  const [deleting, setDeleting] = useState(false);
+  const [error, setError] =
+    useState("");
 
 
-  // Registration state
+  // =========================
+  // DELETE STATE
+  // =========================
+
+  const [deleting, setDeleting] =
+    useState(false);
+
+  const [deleteError, setDeleteError] =
+    useState("");
+
+
+  // =========================
+  // REGISTRATION STATE
+  // =========================
 
   const [registered, setRegistered] =
     useState(false);
 
-  const [registrationLoading, setRegistrationLoading] =
+  const [registering, setRegistering] =
     useState(false);
 
-  const [registrationError, setRegistrationError] =
+  const [registrationMessage, setRegistrationMessage] =
     useState("");
 
 
@@ -49,8 +68,11 @@ const EventDetails = () => {
   // =========================
 
   useEffect(() => {
+
     const fetchEvent = async () => {
+
       try {
+
         setLoading(true);
         setError("");
 
@@ -60,6 +82,7 @@ const EventDetails = () => {
         setEvent(data.event);
 
       } catch (error) {
+
         console.error(
           "GET EVENT ERROR:",
           error
@@ -71,8 +94,11 @@ const EventDetails = () => {
         );
 
       } finally {
+
         setLoading(false);
+
       }
+
     };
 
 
@@ -88,132 +114,207 @@ const EventDetails = () => {
   // =========================
 
   useEffect(() => {
-    const checkRegistration = async () => {
-      try {
-        const data =
-          await getMyRegistration(eventId);
 
-        setRegistered(
-          data.registered
-        );
+    const checkUserRegistration =
+      async () => {
 
-      } catch (error) {
-        console.error(
-          "CHECK REGISTRATION ERROR:",
-          error
-        );
-      }
-    };
+        try {
+
+          const data =
+            await getMyRegistration(
+              eventId
+            );
+
+          setRegistered(
+            data.registered
+          );
+
+        } catch (error) {
+
+          console.error(
+            "CHECK REGISTRATION ERROR:",
+            error
+          );
+
+          setRegistered(false);
+
+        }
+
+      };
 
 
     if (eventId) {
-      checkRegistration();
+      checkUserRegistration();
     }
 
   }, [eventId]);
 
 
   // =========================
-  // REGISTER / CANCEL
+  // REGISTER
   // =========================
 
-  const handleRegistration = async () => {
-    try {
-      setRegistrationLoading(true);
+  const handleRegister =
+    async () => {
 
-      setRegistrationError("");
+      try {
+
+        setRegistering(true);
+
+        setRegistrationMessage("");
 
 
-      if (registered) {
+        const data =
+          await registerForEvent(
+            eventId
+          );
 
-        await cancelRegistration(
-          eventId
+
+        console.log(
+          "REGISTRATION:",
+          data
         );
 
-        setRegistered(false);
-
-      } else {
-
-        await registerForEvent(
-          eventId
-        );
 
         setRegistered(true);
 
+
+        setRegistrationMessage(
+          "You are successfully registered for this event."
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          "REGISTER EVENT ERROR:",
+          error
+        );
+
+
+        setRegistrationMessage(
+          error.response?.data?.message ||
+          "Unable to register for event"
+        );
+
+      } finally {
+
+        setRegistering(false);
+
       }
 
-    } catch (error) {
+    };
 
-      console.error(
-        "REGISTRATION ERROR:",
-        error
-      );
 
-      setRegistrationError(
-        error.response?.data?.message ||
-        "Unable to update registration"
-      );
+  // =========================
+  // CANCEL REGISTRATION
+  // =========================
 
-    } finally {
+  const handleCancelRegistration =
+    async () => {
 
-      setRegistrationLoading(false);
+      try {
 
-    }
-  };
+        setRegistering(true);
+
+        setRegistrationMessage("");
+
+
+        const data =
+          await cancelRegistration(
+            eventId
+          );
+
+
+        console.log(
+          "REGISTRATION CANCELLED:",
+          data
+        );
+
+
+        setRegistered(false);
+
+
+        setRegistrationMessage(
+          "Your registration has been cancelled."
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          "CANCEL REGISTRATION ERROR:",
+          error
+        );
+
+
+        setRegistrationMessage(
+          error.response?.data?.message ||
+          "Unable to cancel registration"
+        );
+
+      } finally {
+
+        setRegistering(false);
+
+      }
+
+    };
 
 
   // =========================
   // DELETE EVENT
   // =========================
 
-  const handleDelete = async () => {
+  const handleDelete =
+    async () => {
 
-    if (!event) {
-      return;
-    }
-
-
-    const confirmed =
-      window.confirm(
-        `Are you sure you want to delete "${event.name}"?`
-      );
+      const confirmed =
+        window.confirm(
+          "Are you sure you want to delete this event? This action cannot be undone."
+        );
 
 
-    if (!confirmed) {
-      return;
-    }
+      if (!confirmed) {
+        return;
+      }
 
 
-    try {
+      try {
 
-      setDeleting(true);
+        setDeleting(true);
 
-      setError("");
-
-
-      await deleteEvent(eventId);
+        setDeleteError("");
 
 
-      navigate(
-        `/organization/${organizationId}/events`
-      );
+        await deleteEvent(eventId);
 
 
-    } catch (error) {
+        navigate(
+          `/organization/${organizationId}/events`
+        );
 
-      console.error(
-        "DELETE EVENT ERROR:",
-        error
-      );
 
-      setError(
-        error.response?.data?.message ||
-        "Unable to delete event"
-      );
+      } catch (error) {
 
-      setDeleting(false);
-    }
-  };
+        console.error(
+          "DELETE EVENT ERROR:",
+          error
+        );
+
+
+        setDeleteError(
+          error.response?.data?.message ||
+          "Unable to delete event"
+        );
+
+      } finally {
+
+        setDeleting(false);
+
+      }
+
+    };
 
 
   // =========================
@@ -221,11 +322,13 @@ const EventDetails = () => {
   // =========================
 
   if (loading) {
+
     return (
       <div className="flex items-center justify-center py-20 text-white">
         Loading event...
       </div>
     );
+
   }
 
 
@@ -234,6 +337,7 @@ const EventDetails = () => {
   // =========================
 
   if (error && !event) {
+
     return (
       <div className="flex flex-col items-center justify-center py-20 text-white">
 
@@ -256,6 +360,7 @@ const EventDetails = () => {
 
       </div>
     );
+
   }
 
 
@@ -301,6 +406,8 @@ const EventDetails = () => {
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
 
 
+            {/* TITLE */}
+
             <div className="flex items-center gap-4">
 
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600 text-2xl">
@@ -327,6 +434,7 @@ const EventDetails = () => {
 
             <div className="flex flex-wrap gap-3">
 
+
               {/* EDIT */}
 
               <button
@@ -349,16 +457,25 @@ const EventDetails = () => {
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="rounded-lg bg-red-600 px-5 py-3 font-semibold transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg border border-red-500/30 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {deleting
                   ? "Deleting..."
-                  : "🗑️ Delete"}
+                  : "🗑 Delete Event"}
               </button>
 
             </div>
 
           </div>
+
+
+          {/* DELETE ERROR */}
+
+          {deleteError && (
+            <div className="mt-5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              {deleteError}
+            </div>
+          )}
 
         </div>
 
@@ -372,7 +489,7 @@ const EventDetails = () => {
       <main className="mx-auto max-w-5xl px-6 py-10">
 
 
-        {/* ERROR */}
+        {/* GENERAL ERROR */}
 
         {error && (
           <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-400">
@@ -529,8 +646,11 @@ const EventDetails = () => {
           <div>
 
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            {/* =========================
+                REGISTRATION
+            ========================= */}
 
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
               <h2 className="text-lg font-bold">
                 Event Registration
@@ -542,63 +662,101 @@ const EventDetails = () => {
               </p>
 
 
-              {/* REGISTRATION ERROR */}
+              {/* REGISTRATION MESSAGE */}
 
-              {registrationError && (
-                <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400">
-                  {registrationError}
+              {registrationMessage && (
+                <div
+                  className={`mt-4 rounded-lg border p-3 text-sm ${
+                    registered
+                      ? "border-green-500/30 bg-green-500/10 text-green-400"
+                      : "border-slate-700 bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  {registrationMessage}
                 </div>
               )}
 
 
-              {/* REGISTER BUTTON */}
+              {/* REGISTERED */}
 
-              <button
-                type="button"
-                onClick={handleRegistration}
-                disabled={registrationLoading}
-                className={`mt-5 w-full rounded-lg px-5 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                  registered
-                    ? "bg-red-600 hover:bg-red-500"
-                    : "bg-blue-600 hover:bg-blue-500"
-                }`}
-              >
+              {registered ? (
 
-                {registrationLoading
-                  ? "Please wait..."
-                  : registered
-                    ? "Cancel Registration"
-                    : "Register for Event"}
+                <div className="mt-4 rounded-xl border border-green-500/30 bg-green-500/10 p-5">
 
-              </button>
+                  <div className="text-center">
+
+                    <div className="text-3xl">
+                      ✅
+                    </div>
+
+                    <p className="mt-2 font-semibold text-green-400">
+                      You're registered!
+                    </p>
+
+                    <p className="mt-1 text-sm text-slate-400">
+                      You are registered for this event.
+                    </p>
+
+                  </div>
 
 
-              {/* STATUS */}
+                  {/* CANCEL */}
 
-              {registered && (
-                <div className="mt-4 rounded-lg border border-green-500/20 bg-green-500/10 p-3 text-center text-sm text-green-400">
-
-                  ✓ You are registered for this event
+                  <button
+                    type="button"
+                    onClick={
+                      handleCancelRegistration
+                    }
+                    disabled={registering}
+                    className="mt-5 w-full rounded-lg border border-red-500/40 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {registering
+                      ? "Cancelling..."
+                      : "Cancel Registration"}
+                  </button>
 
                 </div>
+
+              ) : (
+
+                /* REGISTER */
+
+                <button
+                  type="button"
+                  onClick={handleRegister}
+                  disabled={registering}
+                  className="mt-4 w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {registering
+                    ? "Registering..."
+                    : "Register for Event"}
+                </button>
+
               )}
 
             </div>
 
 
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(
-                    `/organization/${organizationId}/events/${eventId}/participants`
-                  )
-                }
-                className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-5 py-3 font-semibold transition hover:bg-slate-700"
-              >
-                👥 View Participants
-              </button>
+            {/* =========================
+                PARTICIPANTS
+            ========================= */}
 
-            {/* ORGANIZATION */}
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/organization/${organizationId}/events/${eventId}/participants`
+                )
+              }
+              className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-5 py-3 font-semibold transition hover:bg-slate-700"
+            >
+              👥 View Participants
+            </button>
+
+
+            {/* =========================
+                ORGANIZATION
+            ========================= */}
 
             <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
 
@@ -613,7 +771,6 @@ const EventDetails = () => {
               </p>
 
             </div>
-
 
           </div>
 

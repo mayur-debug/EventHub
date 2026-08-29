@@ -174,7 +174,7 @@ const AppRoutes = () => {
               path="events/:eventId/participants"
               element={<EventParticipants />}
             />
-
+            
             {/* EDIT EVENT */}
 
             <Route

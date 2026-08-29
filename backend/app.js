@@ -17,6 +17,9 @@ const eventRoutes =
   const eventRegistrationRoutes =
   require("./routes/eventRegistrationRoutes");
 
+  const registrationRoutes =
+  require("./routes/registrationRoutes");
+
 
 const app = express();
 
@@ -70,6 +73,10 @@ app.use(
   eventRegistrationRoutes
 );
 
+app.use(
+  "/api",
+  registrationRoutes
+);
 // =========================
 // TEST ROUTE
 // =========================
